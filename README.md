@@ -1,26 +1,29 @@
 # otfPdf
 
-Custom JavaScript that turns a Webflow form into a filled, signed PDF and submits it through Getform.
+Custom JavaScript that turns a multi-step Webflow form into a filled, signed PDF application and submits it, with all supporting documents, through Getform.
 
 Built as a fixed-scope client project (Sep 2025) on top of an existing codebase, and still running in production.
 
 ## What it does
 
-- Collects the values a user enters in a multi-part Webflow form, including a dynamic table of debts.
-- Fills the client's PDF template with those values in the browser.
-- Adds the user's signature to the document.
-- Submits the form together with the generated PDF to Getform, so the client receives a ready document for every submission.
+- **Multi-step form:** a Webflow slider form where each step checks its required fields before the user can move on.
+- **Smart document requirements:** the list of documents to upload (bank statements, tax returns, debt schedule, balance sheet, P&L) changes with the amount requested.
+- **Debt schedule:** an editable table (creditor, payment amount, frequency, interest rate, maturity date) that is exported to PDF and attached to the submission.
+- **PDF application:** form values are written onto the client's PDF template in the browser with pdf-lib.
+- **Signature:** the user signs on a signature pad or clicks to accept, and the signature is placed on the PDF before it can be uploaded.
+- **Upload limits:** a shared 25 MB budget across all attachments, recalculated as files are added.
+- **Submission:** everything is sent to Getform in one request, with success, error and redirect handling.
 
 ## Structure
 
 | File | Purpose |
 | --- | --- |
-| `handler.js` | Main form flow: PDF generation and signature handling |
+| `handler.js` | Main form flow: steps, validation, document logic, signing and submission |
 | `handler-cb.js` | Callback variant of the form handler |
-| `mainObject.js` | Maps form fields to the PDF |
-| `debt-table.js` | Dynamic debt table: add and remove rows, collect values |
-| `mypdf.js` | Loads the PDF template from its hosted URL |
-| `theLib.js` | Bundled PDF library |
+| `mainObject.js` | Maps form fields to positions on the PDF |
+| `mypdf.js` | Loads the PDF template and writes text and images onto it |
+| `debt-table.js` | Debt schedule table (Tabulator) and its PDF export |
+| `theLib.js` | Bundled pdf-lib |
 | `AlertBox.js` | User-facing messages and validation alerts |
 | `requestSubmitPolyfill.js` | `requestSubmit()` support for older browsers |
 | `pdf/editor.js` | PDF editor: places form values onto the template |
@@ -28,7 +31,7 @@ Built as a fixed-scope client project (Sep 2025) on top of an existing codebase,
 
 ## Why custom code
 
-Webflow forms can't generate documents on their own, and the client wanted a signed PDF per submission without adding a backend. The workflow runs fully in the browser and plugs into the client's existing Webflow site and Getform setup.
+Webflow forms can't generate documents on their own, and the client wanted a complete, signed application per submission without adding a backend. The workflow runs fully in the browser and plugs into the client's existing Webflow site and Getform setup.
 
 ## Client feedback
 
